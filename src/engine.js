@@ -784,8 +784,8 @@ function onEnter(c, from, o={}){
     const n = +m[1]; c.tap = true;
     askYes(`${f.n}: pay ${n} life so it enters untapped?`, `Pay ${n} life`, 'Enter tapped').then(y => { if (y){ c.tap = false; S.life -= n; log(`paid ${n} life — ${f.n} enters untapped`); commit(); } });
   }
-  if ((m = t.match(/~ enters(?: the battlefield)? with (an?|one|two|three|four|five|six|x|\d+) (?:additional )?\+1\/\+1 counters? on it/i))){ const n = wn(m[1], o.x || 0) || 0; modCounters(c, 'cp', n); }
-  if ((m = t.match(/~ enters(?: the battlefield)? with (an?|one|two|three|four|five|six|x|\d+) -1\/-1 counters? on it/i))){ const n = wn(m[1], o.x || 0) || 0; if (typeof f24cmAdd === 'function' && S.bf.includes(c)) f24cmAdd(c, n); else c.cm = (c.cm || 0) + n; }
+  if ((m = t.match(/~ enters(?: the battlefield)? with (an?|one|two|three|four|five|six|x|\d+) (?:additional )?\+1\/\+1 counters? on it(?! for each| equal|, where| if )/i))){ const n = wn(m[1], o.x || 0) || 0; modCounters(c, 'cp', n); }
+  if ((m = t.match(/~ enters(?: the battlefield)? with (an?|one|two|three|four|five|six|x|\d+) -1\/-1 counters? on it(?! for each| equal|, where| if )/i))){ const n = wn(m[1], o.x || 0) || 0; if (typeof f24cmAdd === 'function' && S.bf.includes(c)) f24cmAdd(c, n); else c.cm = (c.cm || 0) + n; }
   cancelCounters(c);
   if (/Planeswalker/.test(f.t) && /^L\d+/.test(f.p || '')){ c.pw = 1; if (!c.co) modCounters(c, 'co', parseInt(f.p.slice(1), 10) || 0); }
   if (/\bBattle\b/.test(f.t) && !c.bt) battleEnter(c);
@@ -896,7 +896,7 @@ function handleEvent(pid, ev){
       let evT = ev; if (t.batch){ const nq = (UI.curQ || []).filter(([p2, e2]) => e2.type === ev.type && p2 === pid && (!t.desc || descOk(e2.k, t.desc, {tok:e2.tok}))).reduce((a, x) => a + (x[1].cnt || 1), 0); evT = {...ev, amt:nq || 1, cnt:1}; }
       if (t.batch){ const bk = s.id + '|' + t.raw; UI.batch = UI.batch || new Set(); if (UI.batch.has(bk)) continue; UI.batch.add(bk); }
       if (ev.type === 'draw' || ev.type === 'gain' || ev.type === 'scry'){ if (t.ctl === 'you' && pid !== MYPID) continue; if (t.ctl === 'opp' && pid === MYPID) continue; if (t.nth && (ev.nth || 0) !== t.nth) continue; }
-      else if (ev.type === 'dmg' || ev.type === 'cdmg'){ if (t.toYou && ev.dp !== MYPID) continue; if (t.toPlayer && !ev.dp) continue; if (t.oppOnly && (!ev.dp || ev.dp === pid)) continue; }
+      else if (ev.type === 'dmg' || ev.type === 'cdmg'){ if (!subjMatch(t, s, ev, pid)) continue; if (t.toYou && ev.dp !== MYPID) continue; if (t.toPlayer && !ev.dp) continue; if (t.oppOnly && (!ev.dp || ev.dp === pid)) continue; }
       else if (ev.type === 'cast'){ if (t.nth && (ev.nth || 0) !== t.nth) continue; if (t.ctl === 'you' && pid !== MYPID) continue; if (t.ctl === 'opp' && pid === MYPID) continue; if (t.desc && !descOk(ev.k, t.desc)) continue; }
       else if (!subjMatch(t, s, ev, pid)) continue;
       const times = Math.min((evT.cnt || 1) * trigMult(ev, s), 30);

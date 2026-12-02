@@ -586,3 +586,15 @@ All earlier decisions; strict play; passive text applies automatically; work thr
 
 ## v35 — choose how to pay Phyrexian mana
 - When a cost has Phyrexian symbols (or {B} with K'rrik out) and more than one way to pay works, a question asks: all with mana / some with life / all with life. Mana chosen for a symbol taps lands of that colour. With only one way possible, no question. Works for spells and activated abilities; bots keep the automatic way.
+
+## v36 — counters, graveyards, triggers, manual controls
+- "Enters with N <kind> counters" for every counter kind (ice, charge, mining, wish, fire, revival, …), "for each …" counts, X, "if you cast it".
+- "a creature with power N or less" in descriptions checks power (Ezuri).
+- Triggers "whenever a <thing> you control deals (combat) damage" check who controls the creature and what it is (Captain N'ghathrod fired on everyone's creatures).
+- Pacts: pay the cost at your next upkeep (auto-tap) or lose the game.
+- Auras "has X and can't …" grant X (Alpha Authority). "Target commander", "Until end of turn, ~ gets … and gains …" wordings.
+- Costs "Exile ~" and "Exile ~ from your graveyard" are paid automatically; graveyard abilities appear in the graveyard card's menu.
+- Card reader stays readable beside the graveyard/exile/target windows. Picking cards in graveyards: one section per player, type tabs, search. "All graveyards" window (Game menu and graveyard windows) with To my battlefield / To my hand / Exile it for other players' cards.
+- Card menu "Give an ability…" (until end of turn or permanently, can be taken away).
+- ± button on every opponent: life −1/−5/−10/+1/+5, set life, poison ±1; bots: "Remove this bot from the game".
+- A player who has lost passes priority automatically.

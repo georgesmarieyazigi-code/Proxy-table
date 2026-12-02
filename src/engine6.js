@@ -152,7 +152,7 @@ function attachFx(c, pid = MYPID){
     for (const sen of tname(f.o, f.n).toLowerCase().split(/\.\s*|\n/)){
       const x = sen.trim(); if (!/^(equipped|enchanted) (creature|permanent|artifact|land)/.test(x)) continue; let m;
       if ((m = x.match(/gets? ([+-]\d+)\/([+-]\d+)/))){ fx.p += +m[1]; fx.t += +m[2]; }
-      if ((m = x.match(/(?:has|have) ([a-z ,]+?)(?: and gets.*)?$/))) m[1].split(/,\s*(?:and\s+)?|\s+and\s+/).forEach(k => { k = k.trim(); if (k) fx.kws.push(k); });
+      if ((m = x.match(/(?:has|have) ([a-z ,]+?)(?: and (?:gets|can't|can|is|attacks|blocks|doesn't)\b.*)?$/))) m[1].split(/,\s*(?:and\s+)?|\s+and\s+/).forEach(k => { k = k.trim(); if (k) fx.kws.push(k); });
       if (/can't attack or block/.test(x)){ fx.noAtk = fx.noBlk = true; }
       else { if (/can't attack/.test(x)) fx.noAtk = true; if (/can't block/.test(x)) fx.noBlk = true; }
       if (/doesn't untap/.test(x)) fx.noUntap = true;

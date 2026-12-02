@@ -598,3 +598,8 @@ All earlier decisions; strict play; passive text applies automatically; work thr
 - Card menu "Give an ability…" (until end of turn or permanently, can be taken away).
 - ± button on every opponent: life −1/−5/−10/+1/+5, set life, poison ±1; bots: "Remove this bot from the game".
 - A player who has lost passes priority automatically.
+
+## v37 — turn start, coin flips, reminder text
+- "Untap everything" (Game menu) and the phase chips start my turn properly when it hasn't started (untap step rules, upkeep triggers such as Mana Crypt, draw).
+- Every coin flip also shows as a pop-up.
+- Card text with reminder text removed no longer keeps a trailing space, so keywords like Delve ("Delve (Each card …)") are recognised: Treasure Cruise, Dig Through Time.

@@ -163,7 +163,7 @@ let PA = null, PB = null; const step = async (name, fn) => { if (process.env.ONL
       const cr = await B.evaluate(() => { const c = S.lib.find(x => isCreatureCard(x) && !x.cmd && !/Legendary/.test(info(x.k)?.t || '')); return c && cname(c); });
       await put(B, cr); await sleep(800);
       await toHand(A, 'Corrupted Conscience'); await A.evaluate(n => { S.pool = {...emptyPool(), U:5}; window.__tgt = n; commit(); }, cr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      check(await cast(A, 'Corrupted Conscience') === 'ok', `Georges cast Corrupted Conscience on Kim's ${cr}`);
+      for (let i = 0; i < 8; i++){ for (const p of [A, B]) await p.evaluate(() => { if (myBox()) doPass(); }); await sleep(250); } check(await cast(A, 'Corrupted Conscience') === 'ok', `Georges cast Corrupted Conscience on Kim's ${cr}`);
       await settle([A, B]); await sleep(1500);
       const a1 = await A.evaluate(n => { const c = S.bf.find(x => cname(x) === n); const au = S.bf.find(x => cname(x) === 'Corrupted Conscience'); return {mine:!!c, own:!!(c && c.own), att:!!(au && c && au.att && au.att.pid === MYPID && au.att.id === c.id)}; }, cr);
       console.log('    Georges:', JSON.stringify(a1), '| Kim bf has it:', (await zones(B)).bf.includes(cr));

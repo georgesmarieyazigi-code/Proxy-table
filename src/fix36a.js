@@ -261,3 +261,14 @@ window.addEventListener('message', e => { try { if (e.source === window.parent &
 
 /* ---------- once I've lost, the game passes for me instead of waiting on me ---------- */
 setInterval(() => { try { if (S && S.lost && typeof myBox === 'function' && myBox() && !UI.dry){ if (UI.modal && UI.modal.type !== 'allgy') closeModal(); doPass(); } } catch {} }, 700);
+
+/* ---------- "Untap everything" (menu) or a phase chip at the start of my turn starts the turn properly:
+   untap step (Mana Vault, Grim Monolith stay tapped), upkeep triggers (Mana Crypt's coin, Phyrexian Arena …), draw ---------- */
+function f36TurnUnstarted(){ try { const [n, pid] = currentTurn(); return pid === MYPID && n > 0 && S.untapN < n; } catch { return false; } }
+{
+  const ua = ACT.untapAll;
+  ACT.untapAll = function(){ if (f36TurnUnstarted()){ closeMenu(); toast('Started your turn — untap, upkeep triggers, draw'); startMyTurn(); return; } return ua.apply(this, arguments); };
+  document.addEventListener('click', e => { try { if (e.target.closest && e.target.closest('#phasebar .phc') && f36TurnUnstarted()){ startMyTurn(); toast('Started your turn — untap, upkeep triggers, draw'); } } catch {} }, true);
+}
+// every coin flip also pops up, so it isn't missed in the log
+{ const lg = log; log = function(s, ...a){ try { if (typeof s === 'string' && /^🪙 /.test(s) && !UI.dry) toast(s.replace(/^🪙 /, '🪙 Coin — ')); } catch {} return lg.call(this, s, ...a); }; }

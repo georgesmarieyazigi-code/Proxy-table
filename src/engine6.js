@@ -238,7 +238,7 @@ function affinityRed(c){
   const m = tname(info(c.k)?.o, info(c.k)?.n).match(/(?:^|\n)affinity for ([a-z ]+?)(?:\n|$)/i); if (!m) return 0;
   return countOf(`${m[1]} you control`, {});
 }
-function extraKinds(c){ const t = tname(info(c.k)?.o, info(c.k)?.n); return {delve:/(?:^|\n|, )delve(?:\n|,|$)/i.test(t), convoke:/(?:^|\n|, )convoke(?:\n|,|$)/i.test(t)}; }
+function extraKinds(c){ const t = tname(info(c.k)?.o, info(c.k)?.n); return {delve:/(?:^|\n|,)[ \t]*delve[ \t]*(?:\n|,|$)/i.test(t), convoke:/(?:^|\n|,)[ \t]*convoke[ \t]*(?:\n|,|$)/i.test(t)}; }
 function extraCanPay(c, sc){
   const xk = extraKinds(c); if (!xk.delve && !xk.convoke) return false;
   const pot = (xk.delve ? S.gy.filter(g => g.id !== c.id).length : 0) + (xk.convoke ? S.bf.filter(b => isCreatureCard(b) && !b.tap && !b.fd).length : 0);

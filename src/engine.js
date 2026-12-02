@@ -50,7 +50,7 @@ const isPermType = t => /\b(Creature|Artifact|Enchantment|Planeswalker|Land|Batt
 let LEG_SET = null, LEG_N = -1;
 function legendName(n){ if (typeof DICT === 'undefined') return false; if (LEG_N !== DICT.size){ LEG_SET = new Set(); for (const a of DICT.values()){ if (/Legendary/.test(a.t || '')){ LEG_SET.add(a.n); if (a.back) LEG_SET.add(a.back.n); if (a.faces) a.faces.forEach(f => LEG_SET.add(f.n)); } } LEG_N = DICT.size; } return LEG_SET.has(n); }
 function tname(txt, name){
-  let t = String(txt || '').replace(/\([^)]*\)/g, '');
+  let t = String(txt || '').replace(/\([^)]*\)/g, '').replace(/[ \t]+(?=\n|$)/g, '');   // reminder text gone, and the space it leaves
   // ability words ("Landfall — ", "Magecraft — ") are only labels: drop them, but keep saga chapters ("I, II — ")
   t = t.replace(/(^|\n)(?!(?:I|II|III|IV|V|VI|VII)(?:, (?:I|II|III|IV|V|VI|VII))* — )([A-Z][A-Za-z'’\- ]{1,32}) — /g, '$1');
   const names = new Set();

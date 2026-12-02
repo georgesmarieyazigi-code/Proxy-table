@@ -1010,7 +1010,7 @@ function publicState(){
    later gets it straight away, and nobody has to keep a host page open.
    We connect to several relays at once and drop duplicate messages, so the
    table keeps working if one relay is down. */
-const PT_BUILD = 36;   // shown to other players so mismatched files are flagged
+const PT_BUILD = 37;   // shown to other players so mismatched files are flagged
 const BROKERS = (Array.isArray(window.PT_BROKERS) && window.PT_BROKERS.length) ? window.PT_BROKERS :
   ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const STALE_MS = 4 * 60 * 1000;   // ignore boards nobody has refreshed for 4 minutes
@@ -1950,7 +1950,7 @@ const isPermType = t => /\b(Creature|Artifact|Enchantment|Planeswalker|Land|Batt
 let LEG_SET = null, LEG_N = -1;
 function legendName(n){ if (typeof DICT === 'undefined') return false; if (LEG_N !== DICT.size){ LEG_SET = new Set(); for (const a of DICT.values()){ if (/Legendary/.test(a.t || '')){ LEG_SET.add(a.n); if (a.back) LEG_SET.add(a.back.n); if (a.faces) a.faces.forEach(f => LEG_SET.add(f.n)); } } LEG_N = DICT.size; } return LEG_SET.has(n); }
 function tname(txt, name){
-  let t = String(txt || '').replace(/\([^)]*\)/g, '');
+  let t = String(txt || '').replace(/\([^)]*\)/g, '').replace(/[ \t]+(?=\n|$)/g, '');   // reminder text gone, and the space it leaves
   // ability words ("Landfall — ", "Magecraft — ") are only labels: drop them, but keep saga chapters ("I, II — ")
   t = t.replace(/(^|\n)(?!(?:I|II|III|IV|V|VI|VII)(?:, (?:I|II|III|IV|V|VI|VII))* — )([A-Z][A-Za-z'’\- ]{1,32}) — /g, '$1');
   const names = new Set();
@@ -5014,7 +5014,7 @@ function affinityRed(c){
   const m = tname(info(c.k)?.o, info(c.k)?.n).match(/(?:^|\n)affinity for ([a-z ]+?)(?:\n|$)/i); if (!m) return 0;
   return countOf(`${m[1]} you control`, {});
 }
-function extraKinds(c){ const t = tname(info(c.k)?.o, info(c.k)?.n); return {delve:/(?:^|\n|, )delve(?:\n|,|$)/i.test(t), convoke:/(?:^|\n|, )convoke(?:\n|,|$)/i.test(t)}; }
+function extraKinds(c){ const t = tname(info(c.k)?.o, info(c.k)?.n); return {delve:/(?:^|\n|,)[ \t]*delve[ \t]*(?:\n|,|$)/i.test(t), convoke:/(?:^|\n|,)[ \t]*convoke[ \t]*(?:\n|,|$)/i.test(t)}; }
 function extraCanPay(c, sc){
   const xk = extraKinds(c); if (!xk.delve && !xk.convoke) return false;
   const pot = (xk.delve ? S.gy.filter(g => g.id !== c.id).length : 0) + (xk.convoke ? S.bf.filter(b => isCreatureCard(b) && !b.tap && !b.fd).length : 0);
@@ -37570,6 +37570,17 @@ window.addEventListener('message', e => { try { if (e.source === window.parent &
 
 /* ---------- once I've lost, the game passes for me instead of waiting on me ---------- */
 setInterval(() => { try { if (S && S.lost && typeof myBox === 'function' && myBox() && !UI.dry){ if (UI.modal && UI.modal.type !== 'allgy') closeModal(); doPass(); } } catch {} }, 700);
+
+/* ---------- "Untap everything" (menu) or a phase chip at the start of my turn starts the turn properly:
+   untap step (Mana Vault, Grim Monolith stay tapped), upkeep triggers (Mana Crypt's coin, Phyrexian Arena …), draw ---------- */
+function f36TurnUnstarted(){ try { const [n, pid] = currentTurn(); return pid === MYPID && n > 0 && S.untapN < n; } catch { return false; } }
+{
+  const ua = ACT.untapAll;
+  ACT.untapAll = function(){ if (f36TurnUnstarted()){ closeMenu(); toast('Started your turn — untap, upkeep triggers, draw'); startMyTurn(); return; } return ua.apply(this, arguments); };
+  document.addEventListener('click', e => { try { if (e.target.closest && e.target.closest('#phasebar .phc') && f36TurnUnstarted()){ startMyTurn(); toast('Started your turn — untap, upkeep triggers, draw'); } } catch {} }, true);
+}
+// every coin flip also pops up, so it isn't missed in the log
+{ const lg = log; log = function(s, ...a){ try { if (typeof s === 'string' && /^🪙 /.test(s) && !UI.dry) toast(s.replace(/^🪙 /, '🪙 Coin — ')); } catch {} return lg.call(this, s, ...a); }; }
 /* ===================== bots.js: bot players (stage 1: framework + Easy + Intermediate) =====================
    Architecture
    - Every bot is a full, separate player client: the same game file runs in a hidden iframe (URL ?ptbot=<id>) with its own

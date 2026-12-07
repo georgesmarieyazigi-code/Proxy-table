@@ -50,7 +50,7 @@ async function route(page){
 }
 async function player(browser, name, deck, mode, code){
   const ctx = await browser.newContext({viewport:{width:1500, height:950}});
-  await ctx.addInitScript((port) => { window.__PTB = 'ws://localhost:' + port; window.PT_BROKERS = [window.__PTB || 'ws://localhost:8888']; window.PT_RESP_MS = 1500; }, PORT);
+  await ctx.addInitScript(([port, adm]) => { window.__PTB = 'ws://localhost:' + port; window.PT_BROKERS = [window.__PTB || 'ws://localhost:8888']; window.PT_RESP_MS = 1500; if (adm) window.PT_ADMIN_CFG = JSON.parse(adm); }, [PORT, process.env.PT_ADMIN_CFG || '']);
   const page = await ctx.newPage();
   page.on('pageerror', e => { console.log(`[${name} pageerror]`, e.message, (e.stack || '').split('\n').slice(1, 4).join(' <- ')); check(false, `${name}: no page errors (${e.message})`); });
   page.on('console', m => { if (m.type() === 'error') console.log(`[${name} console]`, m.text()); });

@@ -603,3 +603,9 @@ All earlier decisions; strict play; passive text applies automatically; work thr
 - "Untap everything" (Game menu) and the phase chips start my turn properly when it hasn't started (untap step rules, upkeep triggers such as Mana Crypt, draw).
 - Every coin flip also shows as a pop-up.
 - Card text with reminder text removed no longer keeps a trailing space, so keywords like Delve ("Delve (Each card …)") are recognised: Treasure Cruise, Dig Through Time.
+
+## v38 — Admin
+- Separate admin login (👑 Admin link at the bottom of the lobby, Game menu, or #admin). Locked with a password: the private keys are in ADMIN_CFG.lock, encrypted (PBKDF2-SHA256 600k + AES-GCM); public keys in ADMIN_CFG.pub. First run shows a setup screen that makes the key and a setup code to embed.
+- Every table announces itself on proxytable/v2/_games/<pid>, encrypted to the admin (ECDH P-256 + AES-GCM): the admin sees all live tables, players, life, turn.
+- Watch & control: boards of everyone; signed commands (ECDSA P-256, timestamp + nonce, per table): reveal hand & library (answered encrypted to the admin), life ±/set, poison, move any card between zones, tap, +1/+1 counters, draw, mill, shuffle, untap all, discard hand, put a named card in hand, make it someone's turn, remove a player, message the table, end the game. No command runs code or reads anything outside the game.
+- Players see "👑 Admin is here" while the admin watches; every admin change is logged as "👑 Admin: …".

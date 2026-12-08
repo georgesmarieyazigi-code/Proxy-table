@@ -120,7 +120,7 @@ function u28install(){
   try { const l = document.createElement('link'); l.rel = 'icon'; l.href = UI28_ART.emblem; document.head.appendChild(l); } catch {}
   // the Ask button (lobby) and panel
   document.body.insertAdjacentHTML('beforeend', `<button id="u28askBtn" type="button" data-act="u28ask" title="Look up your cards' official text and rulings on Scryfall"><img alt="" src="${UI28_ART.emblem}" referrerpolicy="no-referrer" onerror="this.remove()">Ask about your cards</button>
-  <aside id="u28ask" aria-label="Ask about your cards" aria-hidden="true">
+  <aside id="u28ask" aria-label="Ask about your cards" aria-hidden="true" inert>
     <header><h3>Ask about your cards</h3><button class="btn small ghost" type="button" data-act="u28askClose" aria-label="Close">✕</button></header>
     <form id="u28askForm" autocomplete="off">
       <textarea id="u28q" maxlength="400" placeholder="e.g. How does Thassa's Oracle work with Demonic Consultation?  ·  Which of my cards have flying?  ·  t:creature o:haste"></textarea>
@@ -217,8 +217,8 @@ function u28chips(){
   el.innerHTML = qs.map(q => `<button type="button" data-u28q="${esc(q)}">${esc(q)}</button>`).join('');
   el.querySelectorAll('[data-u28q]').forEach(b => b.onclick = () => { document.getElementById('u28q').value = b.dataset.u28q; u28askRun(); });
 }
-function u28askOpen(){ const p = document.getElementById('u28ask'); u28chips(); p.classList.add('open'); p.setAttribute('aria-hidden', 'false'); setTimeout(() => document.getElementById('u28q').focus(), 50); u28claudeState(); }
-function u28askClose(){ const p = document.getElementById('u28ask'); p.classList.remove('open'); p.setAttribute('aria-hidden', 'true'); }
+function u28askOpen(){ const p = document.getElementById('u28ask'); u28chips(); p.classList.add('open'); p.setAttribute('aria-hidden', 'false'); p.inert = false; setTimeout(() => document.getElementById('u28q').focus(), 50); u28claudeState(); }
+function u28askClose(){ const p = document.getElementById('u28ask'); p.classList.remove('open'); p.setAttribute('aria-hidden', 'true'); p.inert = true; }
 function u28claudeState(){ const b = document.getElementById('u28claudeBtn'); if (!b) return; const g = typeof coGate === 'function' ? coGate('ask') : 'unavailable'; b.disabled = !!g && g !== ''; b.title = g ? `Claude coach: ${g} (Trainer → Claude coach)` : 'Send the question and the cards’ rulings to Claude (uses your coach key)'; }
 const U28_STOP = new Set('a an and are as at be but by can card cards do does for from have has how i if in into is it its me my of on or our rule rules ruling rulings that the their them then there these they this to what when where which who why will with work works would you your deck in play'.split(' '));
 const u28words = q => norm(q).replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !U28_STOP.has(w));

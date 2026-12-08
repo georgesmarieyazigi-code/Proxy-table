@@ -614,3 +614,10 @@ All earlier decisions; strict play; passive text applies automatically; work thr
 - Each copy keeps snapshots of its own board after every change, tagged with how much of everyone's log it had seen. Taking back a play rewinds every copy to its last snapshot from before it saw that play (later plays are undone too).
 - "⟲ Take back…" (top bar and Game menu): pick a recent play; every person at the table (bots don't vote) gets Yes/No; more than half yes rewinds, otherwise voted down; 60 s limit.
 - The admin's table view lists recent plays with "⟲ Take back", applied at once with no vote.
+
+## v43 — Website: speed, install, previews
+- Site build: `python3 tools/site.py` → site/ (index.html with the game code as a separate minified file `app.<hash>.js`, loaded with defer after the first paint; fonts and the relay library don't block the first paint). `build.py` single-file output stays for tests.
+- Installable app: manifest.webmanifest + icons (tools/icons.py → assets/) + service worker (tools/sw.js): the page is network-first (new versions at once), the versioned code, icons, sounds and the relay library are cache-first.
+- Meta description and link-preview tags (og:image assets/og.png).
+- Accessibility: the hidden "Ask" panel is inert while closed.
+- Lighthouse (local, gzip): phone 88 / 100 / 96 / 100, computer 83 / 100 / 96 / 100 (was phone 29, computer 61).

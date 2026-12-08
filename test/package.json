@@ -14,5 +14,8 @@
     "mqtt": "^5.10.1",
     "websocket-stream": "^5.5.2",
     "ws": "^8.22.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
   }
 }

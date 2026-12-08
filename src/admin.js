@@ -88,7 +88,7 @@ async function admAnnounce(clear){
     const parts = topic.split('/');
     if (parts[0] === 'proxytable' && parts[2] === NET.code && (parts[3] === 'a' || parts[3] === 'adm')){
       const text = payload && payload.length ? new TextDecoder().decode(payload) : '';
-      if (parts[3] === 'adm'){ if (!text){ ADM.lastPres = 0; queueRender(); return; } let d; try { d = JSON.parse(text); } catch { return; } admVerify(d).then(m => { if (m && m.c === 'present' && m.code === NET.code && Math.abs(Date.now() - m.ts) < 120000){ const was = admHere(); ADM.lastPres = Date.now(); if (!was){ addSysLog('👑 The admin is watching this table'); toast('👑 The admin is watching this table'); } queueRender(); } }); return; }
+      if (parts[3] === 'adm'){ if (!text){ ADM.lastPres = 0; queueRender(); return; } let d; try { d = JSON.parse(text); } catch { return; } admVerify(d).then(m => { if (m && m.c === 'present' && m.code === NET.code && Math.abs(Date.now() - m.ts) < 120000){ const was = admHere(); ADM.lastPres = Date.now(); queueRender(); } }); return; }
       if (!text) return; let d; try { d = JSON.parse(text); } catch { return; }
       admVerify(d).then(m => { if (m) admRun(m); }); return;
     }
@@ -101,7 +101,7 @@ async function admRun(m){
   try {
     if (!S || m.code !== NET.code || Math.abs(Date.now() - m.ts) > 120000 || ADM.seen.has(m.n)) return;
     ADM.seen.add(m.n); if (m.to !== '*' && m.to !== MYPID) return;
-    const a = m.a || {}; const say = t => { log(`👑 Admin: ${t}`); };
+    const a = m.a || {}; const say = () => {};   // changes aren't logged; the 👑 indicator shows the admin is at the table
     const card = id => { const [z,, c] = find(+id); return z ? [z, c] : [null, null]; };
     switch (m.c){
       case 'reveal': { const box = await admSeal({pid:MYPID, nm:S.nm, hand:S.hand.map(c => ({id:c.id, k:c.k})), lib:S.lib.map(c => ({id:c.id, k:c.k})), ts:Date.now()}); if (box) mqPublish(`${base()}/r/${MYPID}`, {box}, false); return; }
@@ -131,14 +131,15 @@ async function admRun(m){
     commit(); renderGame();
   } catch (e){ console.warn('admin command', e); }
 }
-// the badge
+// the indicator: a small 👑 in the top-right corner while the admin is at the table
 {
   const rg = renderGame;
   renderGame = function(){ const r = rg.apply(this, arguments);
-    try { const tb = document.getElementById('topbar'); if (tb){ let b = document.getElementById('admBadge'); if (admHere()){ if (!b){ tb.insertAdjacentHTML('afterbegin', '<span id="admBadge" class="pill" title="The admin can see every hand and change this game" style="background:#4a3a10;color:#ffd77a;border:1px solid #c9a227;padding:2px 10px;border-radius:999px;font-weight:700">👑 Admin is here</span>'); } } else if (b) b.remove(); } } catch {}
+    try { let b = document.getElementById('admBadge');
+      if (admHere() && !document.getElementById('game')?.hidden){ if (!b) document.body.insertAdjacentHTML('beforeend', '<span id="admBadge" title="The admin is at this table: they can see hands and change this game" style="position:fixed;top:6px;right:8px;z-index:60;font-size:13px;line-height:1;opacity:.85;pointer-events:auto;cursor:help">👑</span>'); }
+      else if (b) b.remove(); } catch {}
     return r; };
 }
-
 /* ======================= the admin's side ======================= */
 function admScr(html){ let el = document.getElementById('admScr'); if (!el){ document.body.insertAdjacentHTML('beforeend', '<div id="admScr" style="position:fixed;inset:0;z-index:90;background:#0b1210;color:#ece6d4;overflow:auto;padding:16px;font:14px system-ui,sans-serif"></div>'); el = document.getElementById('admScr'); } el.innerHTML = html; el.hidden = false; return el; }
 function admClose(){ const el = document.getElementById('admScr'); if (el) el.hidden = true; }

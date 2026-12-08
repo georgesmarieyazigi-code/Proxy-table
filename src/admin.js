@@ -267,13 +267,6 @@ document.addEventListener('click', async e => {
     case 'end': if (confirm('End this game for everyone?')) admCmd('end', '*'); break;
   }
 });
-// the way in: a small link at the bottom of the lobby, the Game menu, and #admin in the address
-{
-  const add = () => { const l = document.getElementById('lobby'); if (l && !document.getElementById('admLink')) l.insertAdjacentHTML('beforeend', '<p style="text-align:center;margin:18px 0 6px"><a href="#admin" id="admLink" style="opacity:.45;font-size:12px;color:inherit">👑 Admin</a></p>'); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#admLink')){ e.preventDefault(); admOpenScreen(); } });
-  const gme = typeof gameMenuExtra === 'function' ? gameMenuExtra : null;
-  if (gme) gameMenuExtra = function(){ return gme.apply(this, arguments) + mb('admOpen', '👑 Admin…'); };
-  ACT.admOpen = () => { try { closeMenu(); } catch {} admOpenScreen(); };
-  if (location.hash === '#admin') setTimeout(admOpenScreen, 600);
-}
+// the way in: the #admin address only (no link in the lobby or the Game menu)
+window.addEventListener('hashchange', () => { if (location.hash === '#admin') admOpenScreen(); });
+if (location.hash === '#admin') setTimeout(admOpenScreen, 600);

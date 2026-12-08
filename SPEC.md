@@ -609,3 +609,8 @@ All earlier decisions; strict play; passive text applies automatically; work thr
 - Every table announces itself on proxytable/v2/_games/<pid>, encrypted to the admin (ECDH P-256 + AES-GCM): the admin sees all live tables, players, life, turn.
 - Watch & control: boards of everyone; signed commands (ECDSA P-256, timestamp + nonce, per table): reveal hand & library (answered encrypted to the admin), life ±/set, poison, move any card between zones, tap, +1/+1 counters, draw, mill, shuffle, untap all, discard hand, put a named card in hand, make it someone's turn, remove a player, message the table, end the game. No command runs code or reads anything outside the game.
 - v41: players see a small 👑 in the top-right corner while the admin is at the table (tooltip explains); admin changes are not written to the log.
+
+## v42 — Take back a play
+- Each copy keeps snapshots of its own board after every change, tagged with how much of everyone's log it had seen. Taking back a play rewinds every copy to its last snapshot from before it saw that play (later plays are undone too).
+- "⟲ Take back…" (top bar and Game menu): pick a recent play; every person at the table (bots don't vote) gets Yes/No; more than half yes rewinds, otherwise voted down; 60 s limit.
+- The admin's table view lists recent plays with "⟲ Take back", applied at once with no vote.

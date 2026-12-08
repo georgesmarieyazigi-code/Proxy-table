@@ -235,7 +235,9 @@ function admTable(){
         <details><summary>Library, top first (${r.lib.length})</summary><div class="cards">${r.lib.slice(0, 60).map(c => admCard(pid, c, 'lib')).join('')}</div></details>` : ''}
       <h2>Battlefield (${s.bf.length})</h2><div class="cards">${s.bf.map(c => admCard(pid, c, 'bf')).join('') || '<span class="muted">empty</span>'}</div>
       <details><summary>Graveyard (${s.gy.length}) · Exile (${s.ex.length})</summary><p class="muted">Graveyard: ${s.gy.map(k => esc(info(k)?.n || '?')).join(', ') || '—'}</p><p class="muted">Exile: ${s.ex.map(k => esc(k === 'facedown' ? 'face-down card' : info(k)?.n || '?')).join(', ') || '—'}</p></details></div>`; }).join('');
-  admScr(ADM_CSS + `<h1>👑 ${esc(code)}</h1><p><button class="ab" data-adm="games">← Live tables</button> <button class="ab" data-adm="msg">Message the table…</button> <button class="ab red" data-adm="end">End the game</button> <span class="muted">Everyone here sees “👑 Admin is here”.</span></p>${sec || '<p class="muted">Waiting for the boards…</p>'}`);
+  const plays = boards.flatMap(([pid, s]) => (s.log || []).map(([t, txt]) => ({pid, nm:s.nm, t, s:txt}))).filter(e => !/^⟲|^passed priority/.test(e.s)).sort((a, b) => b.t - a.t).slice(0, 12);
+  const playsHTML = plays.length ? `<div class="box"><h2>Recent plays</h2>${plays.map(e => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><button class="ab gold" data-adm="undo" data-pid="${esc(e.pid)}" data-t="${e.t}" data-s="${esc(short(e.s, 110))}">⟲ Take back</button><span><b>${esc(e.nm)}</b>: ${esc(short(e.s, 110))}</span></div>`).join('')}</div>` : '';
+  admScr(ADM_CSS + `<h1>👑 ${esc(code)}</h1><p><button class="ab" data-adm="games">← Live tables</button> <button class="ab" data-adm="msg">Message the table…</button> <button class="ab red" data-adm="end">End the game</button> <span class="muted">Everyone here sees “👑 Admin is here”.</span></p>${playsHTML}${sec || '<p class="muted">Waiting for the boards…</p>'}`);
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest && e.target.closest('[data-adm]'); if (!b) return; e.preventDefault();
@@ -266,6 +268,7 @@ document.addEventListener('click', async e => {
     case 'ctr': admCmd('ctr', pid, {id:+b.dataset.id, d:+b.dataset.d}); break;
     case 'msg': { const t = prompt('Message to everyone at this table'); if (t) admCmd('msg', '*', {t}); break; }
     case 'end': if (confirm('End this game for everyone?')) admCmd('end', '*'); break;
+    case 'undo': if (confirm('Take back this play for everyone?\n' + b.dataset.s)) admCmd('undo', '*', {pid, t:+b.dataset.t, s:b.dataset.s}); break;
   }
 });
 // the way in: the #admin address only (no link in the lobby or the Game menu)
